@@ -22,8 +22,43 @@ Interfaces are marked <<interface>>, and abstract class names are in italics or 
 ### Association / Connection
 
 Associations are to two types:
-* Class Associations -> Inheritance (is-a relation)
+* Class Associations -> Inheritance (is-a relation) (arrow : --|>) 
 * Object Associations -> Simple Association, Aggregation, Composition (has-a relationship)
+
+#### Simple Association
+Two or more class objects - Simply know each other ,   
+like `Person` and `House`  
+`Customer` and `Order`  
+`Customer` and `Clothes`  
+Reprensented with simple arrow ( --->)
+
+#### Aggregation
+Other objects combine to form another big object(container/parent object), but can exist independently  
+We use (----<> ) diamond arrow , diamond towards the parent object
+![aggregation Example](assets\aggregation.png)
+
+
+#### Composition
+All individual objects cannot exist without the parent object  
+like `Order` and `OrderItem`  
+`Online Match` and `MatchResult`  
+We use (----◆ ) filled diamond arrow , diamond towards the parent object
+
+### Sequence Diagram
+Shows Communication/Interaction between objects
+
+
+1) Lifeline - Represnted using dotted lines, how long a object exists
+2) Activation Bar - Duration for which object is active , means it does message communication with other objects
+3) Messages - Synchronous and Asynchronous,Create Message and destroy message,lost meesage and found message
+
+
+
+
+
+
+
+
 
 
 
