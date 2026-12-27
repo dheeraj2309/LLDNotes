@@ -476,7 +476,7 @@ FakeSource fake;
 ReportService service(fake);
 assert(service.generate() == "Report: test");   // no database needed
 ```
-![why inversion](assets\inversion.png)
+![why inversion](assets/inversion.png)
 
 | | In one line | Your example |
 |---|---|---|

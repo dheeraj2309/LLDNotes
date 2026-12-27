@@ -10,7 +10,7 @@ This is basically a representation of all the code , how the objects are modelle
 
 ### Class Structure
 
-![Class Diagram](assets\classDiagram.png)
+![Class Diagram](assets/classDiagram.png)
 Denotions:  
 (-) -> private  
 (#) -> protected  
@@ -35,7 +35,7 @@ Reprensented with simple arrow ( --->)
 #### Aggregation
 Other objects combine to form another big object(container/parent object), but can exist independently  
 We use (----<> ) diamond arrow , diamond towards the parent object
-![aggregation Example](assets\aggregation.png)
+![aggregation Example](assets/aggregation.png)
 
 
 #### Composition
