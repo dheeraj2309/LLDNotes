@@ -23,9 +23,6 @@ class Penguin : public Bird{
     void eat() override{
         cout << "Penguin is eating" << endl;
     }
-    void fly() override{
-        throw runtime_error(" bsdk Penguins cannot fly");
-    }
 };
 class Bird{
     public:
@@ -58,6 +55,6 @@ class Penguin : public Bird{
 
 int main(){
     Bird *b = new Sparrow();
-    b->fly();
+    // b->fly();
     return 0;
 }
