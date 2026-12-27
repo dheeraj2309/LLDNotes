@@ -129,9 +129,11 @@ here we tackled that payment integration problem, now just to add new Payment me
 
 
 ## L - Liskov Subsitution Principle(LSP)
-> Liskov Substitution: you should be able to use any child in place of its parent, and the code using it should still work correctly.
-> subclass should be substitutable  for their base class
-The child classes shall follow the same PROMISE that parent class offered.
+> Liskov Substitution: you should be able to use any child in place of its parent, and the code using it should still work correctly.  
+
+> Subclass should be substitutable  for their base class  
+
+The child classes shall follow the same PROMISE that parent class offered.  
 example:
 ```c++
 class Bird{
@@ -235,3 +237,251 @@ public:
     void swim() override {}
 };
 ```
+* `Broader` - belongs to parent/root class  
+* `Narrow` - belongs to child/derived class  
+### Some Rules so that LSP does not break:
+1) Signature Rule -  
+a) Method Argument Rule:  
+The child class overriding the parent class method should have same class/data type or **Broader** class/data type
+```c++
+class Parent{
+    public:
+    void solve(string s){ /* something */};
+};
+class Child{
+    public:
+    void solve(string s) override{  /* something */}; // here the signature argument has same datatype or broader(parent of string is parent only)
+}
+```
+b) Return Type Rule:  
+Suppose Dog 'is-a' Animal Relation, here `Animal` is parent class and `Dog` is child class  
+This is known as `Covariance`  
+```c++
+class Parent{
+    public:
+    Animal solve(string s){ /* here return type is suppose Animal */};
+};
+class Child{
+    public:
+    <return_type> solve(string s) override{  /* something */}; 
+    // here the return type can be of Animal (equal to parent only) or Dog (equal to derived/sub-class)
+    // return type CANNOT be parent of Animal
+    // return type can be narrower but not wider
+}
+```
+c) Exception Rule  
+Suppose a parent class methods throws a exception, so the child class method overriding it can ONLY THROW SAME EXCEPTION or its  
+Narrower exception
+
+2) Property Rule -  
+a) Class Invariant : 
+Suppose a parent class has some invariant Rule that it follows, (we designed it to follow some specific rule that applies on that class), now the child/dervied class has the responsibility to follow that parent class Rule or can strengthen it, but it shall now make the invariant weaker
+
+b) History Constraint
+A child must not change an object's state in a way the parent never allowed.  
+The question isn't "did the child changed the data members?" but "did the child break what the parent promised about that data?"  
+example:
+```c++
+class Odometer {                 // promise: the reading never goes down
+protected:
+    int km = 0;
+public:
+    int read() const { return km; }
+    void drive(int d) { if (d > 0) km += d; }
+    virtual ~Odometer() = default;
+};
+
+class SportsOdometer : public Odometer {
+public:
+    void driveLap() { km += 5; }     // changes km, but it still only goes up
+};
+
+class ResettableOdometer : public Odometer {
+public:
+    void reset() { km = 0; }         // changes km, and it goes down
+};
+```
+> If a parent class has immutable methods and then child class makes them mutable , then also LSP breaks.
+
+
+3) Method Rule -  
+when a child overrides a method, it must still behave the way callers of the parent's method expect. It's checked with two things:
+
+Precondition: what must be true before you call the method (what it needs from you)
+Postcondition: what will be true after it finishes (what it gives you)
+example:  
+A courier company says: "Give us a parcel up to 10 kg, and we'll deliver it within 5 days."  
+* Up to 10 kg → precondition, the customer's side of the deal
+* Within 5 days → postcondition, the company's side
+```c++
+class Courier {
+public:
+    // Pre:  kg <= 10
+    // Post: returns days taken, at most 5
+    virtual int deliver(int kg) {
+        if (kg > 10) throw invalid_argument("Too heavy");
+        return 5;
+    }
+    virtual ~Courier() = default;
+};
+```
+| Branch | Change | Customer's reaction |
+|---|---|---|
+| Accepts only up to 5 kg | Precondition **stricter** |  "You said 10!" |
+| Accepts up to 20 kg | Precondition **looser** |  8 kg still works |
+| Takes 8 days | Postcondition **weaker** |  Misses the birthday |
+| Takes 2 days | Postcondition **stronger** |  Even better |
+
+> **The rule: a child may ask for the same or less, and must give the same or more.**
+
+```
+Liskov Substitution
+ ├── Signature rule: do the types fit?          → covariance
+ ├── Method rule:    does each call behave?     → precondition, postcondition
+ └── Property rule:  does the object stay valid → invariant, history constraint
+                     over its life?
+```
+
+## I - Interface Segregation Principle (ISP)
+>don't force a class to depend on functions it doesn't need. Prefer several small interfaces over one big one.
+
+>Don't force a class to implement methods it doesn't actually use.
+
+Example:  
+```c++
+class Employee{
+    public:
+    virtual void writeCode() = 0;
+    virtual void testCode() = 0;
+    virtual void manageTeam() = 0;
+    virtual ~Employee() = 0;
+};
+```
+This is an employee interface, which expects every derivation to implement these three methods
+Now there is Developer(writes and Tests code),Tester(only tests), and Manager (only manages)  
+All these `Employee` have different promises , so each of these will have to write execptions to tackle the missing one  
+So as a solution we separate the Promises - Testing Code, Managing and Writing Code
+
+```c++
+class TeamManager{
+    public:
+    virtual void manageTeam() = 0;
+    virtual ~TeamManager() =  default;
+};
+
+class CodeTester{
+    public:
+    virtual void testCode() = 0;
+    virtual ~CodeTester() = default;
+};
+
+class CodeWriter{
+    public:
+    virtual void writeCode() = 0;
+    virtual ~CodeWriter() = default;
+};
+
+class Developer : public CodeWriter,public CodeTester{
+    public:
+    void writeCode() override{
+        cout << "dev writing code" << endl;
+    }
+    void testCode() override{
+        cout << "dev testing code" << endl;
+    }
+};
+
+class Tester: public CodeTester{
+    public:
+    void testCode() override{
+        cout << "tester testing code" << endl;
+    }
+};
+
+class Manager : public TeamManager{
+    public:
+    void manageTeam() override{
+        cout << "manager managing team" << endl;
+    }
+};
+```
+> Name interfaces after the role,starting with a capital.
+
+> Does not LSP and ISP feel same?
+
+| | **LSP (Liskov Substitution)** | **ISP (Interface Segregation)** |
+| :--- | :--- | :--- |
+| **Focus** | **Behavior** of the child class | **Size/Shape** of the interface |
+| **Core Question** | *"If I swap the parent for this child, will the program's logic still behave correctly?"* | *"Is this interface forcing classes to implement methods they don't even need?"* |
+| **Classic Symptom** | Unexpected side effects, broken math/invariants, or throwing errors in overridden methods | Giant interfaces where classes leave half the methods empty |
+| **Mental Model** | **Don't lie** about what your methods do | **Don't bundle** unrelated methods into one contract |
+
+## D - Dependency Inversion Principle(DIP)
+High level module should not depend on low level module but rather both should depend on abstraction.
+
+* *High-level module*: decides what should happen. It holds the business rules.
+* *Low-level module*: knows how one step is actually done. It talks to things like databases, email, files or hardware.
+
+Example:
+```c++
+class ReportService {
+    MySQLDatabase db;
+public:
+    void generate() { db.fetchData(); }
+};
+```
+The company moves to `MongoDB`, and you also want to test `generate()` without a real database. What gets in your way, and what would you change?  
+- MongoDB has its own API, so with this design you'd have to edit `ReportService`
+- Because `MySQLDatabase db` sits inside the class, you can't create a `ReportService` without it. To check one line of report text, you'd need a real database running.
+
+`ReportService` needs only one thing: data. So make that the contract:  
+```c++
+class DataSource {
+public:
+    virtual string fetchData() = 0;
+    virtual ~DataSource() = default;
+};
+```  
+**Each database adjusts to the contract**   
+```c++
+class MySQLSource : public DataSource {
+public:
+    string fetchData() override { /* run a SQL SELECT */ return "mysql data"; }
+};
+
+class MongoSource : public DataSource {
+public:
+    string fetchData() override { /* call Mongo's find() */ return "mongo data"; }
+};
+```
+**Pass it in from outside**  
+```c++
+class ReportService {
+    DataSource& source;
+public:
+    ReportService(DataSource& s) : source(s) {}
+    string generate() { return "Report: " + source.fetchData(); }
+};
+MongoSource mongo;
+ReportService service(mongo);     // switched, and ReportService wasn't edited
+```
+**Testing is easy as well**  
+```c++
+class FakeSource : public DataSource {
+public:
+    string fetchData() override { return "test"; }
+};
+
+FakeSource fake;
+ReportService service(fake);
+assert(service.generate() == "Report: test");   // no database needed
+```
+![why inversion](assets\inversion.png)
+
+| | In one line | Your example |
+|---|---|---|
+| **S** | One reason to change | `Restaurant` |
+| **O** | Add new types without editing | `Subscription` |
+| **L** | A child can't ask for more or give less | `ReadOnlyFile` |
+| **I** | Don't force functions a class can't use | `Developer`, `Tester` |
+| **D** | Depend on a contract, not a detail | `OrderService` |
