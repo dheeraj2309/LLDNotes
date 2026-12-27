@@ -3,20 +3,20 @@
 * Readability
 * Debugging
 
-> Acryonym for Design Principles : **SOLID**
+> Acronym for Design Principles : **SOLID**
 
 1) S - Single Responsibility Principle (SRP)
 2) O - Open Close Principle (OCP)
-3) L - Liskov Substituion Principle (LSP)
-4) I - Interface Segration Principle (ISP)
+3) L - Liskov Substitution Principle (LSP)
+4) I - Interface Segregation Principle (ISP)
 5) D - Dependency Inversion Principle (DIP)
 
 
 ## S - Single Responsibility Principle (SRP)
-A class should have only one reason to change or should perform only one thing
+A class should have only one reason to change or should perform only one job
 SRP asks - "who would ask for this to change?"  
 Think of as all the methods in the class shall have one reason  to change  
-if a method exists in a class, which team of group of people would ask you to change it in future?  
+if a method exists in a class, which team or group of people would ask you to change it in future?  
 Example:
 This class breaks SRP
 ```c++
@@ -31,9 +31,9 @@ public:
 ```
 The different ways this can change:
 1. there can be more data for a user to register more data arguments for the function
-2. saving the user to databse involves the ORM calls that might change in future -> database team
+2. saving the user to database involves the ORM calls that might change in future -> database team
 3. welcome mail format can change -> marketing team
-4. in future more strict policy of chosing a password -> security team
+4. in future more strict policy of choosing a password -> security team
 
 After breaking down of classes and assigning them one responsibility:
 ```c++
@@ -58,7 +58,9 @@ public:
     }
 };
 ```
-> Wait , UserService still does three same things? NO , now it assigns work to their specific workers becoming a class with one responsibility -> managing userService
+> Wait , UserService still does three same things? NO , now it assigns work to their specific workers becoming a class with one responsibility -> coordinating userService
+
+> **Interview answer:** "SRP means a class should have only one reason to change. If UserService checks passwords, saves users and sends emails, three different teams can force changes in it. I'd move each job into its own class and let UserService only coordinate the steps."
 
 ## O - Open Close Principle (OCP)
 A class should be open for extension but should be closed for modification
@@ -125,10 +127,12 @@ class Subscription{
     }
 };
 ```
-here we tackled that payment integration problem, now just to add new Payment method ,we just give the method name to the subscription and payment takes place, subscritpion or any other class does not change to meet the new requirement
+here we tackled that payment integration problem, now just to add new Payment method ,we just give the method name to the subscription and payment takes place, subscription or any other class does not change to meet the new requirement
 
 
-## L - Liskov Subsitution Principle(LSP)
+> **Interview answer:** "OCP means adding new behavior without editing existing, tested code. Instead of a new method in Subscription for every payment type, I'd pass in a PaymentMethod interface, so a new payment type is just a new class."
+
+## L - Liskov Substitution Principle(LSP)
 > Liskov Substitution: you should be able to use any child in place of its parent, and the code using it should still work correctly.  
 
 > Subclass should be substitutable  for their base class  
@@ -148,7 +152,7 @@ class Sparrow : public Bird{
     void eat() override{
         cout << "Sparrow is eating" << endl;
     }
-    void fly(){
+    void fly() override{
         cout << "Sparrow is flying" << endl;
     }
 };
@@ -159,13 +163,13 @@ class Penguin : public Bird{
         cout << "Penguin is eating" << endl;
     }
     void fly() override{
-        throw runtime_error(" bsdk Penguins cannot fly");
+        throw runtime_error("Penguins cannot fly");
     }
 };
 
 void letItFly(Bird &b){ b.fly();}
 ```
-Here the `letItFly` function expects the Bird object and the bird class promises the method of fly, but the promise brakes when the Penguin object is passed as it violated the promise made by Bird class,(it throws the runtime error when asked to fly crashing the program while running)
+Here the `letItFly` function expects the Bird object and the bird class promises the method of fly, but the promise breaks when the Penguin object is passed as it violated the promise made by Bird class,(it throws the runtime error when asked to fly crashing the program while running)
 
 ### Signs that L is broken
 * A child throws or does nothing in a function the parent says will work.
@@ -192,7 +196,7 @@ class Sparrow : public FlyingBird{
     void eat() override{
         cout << "Sparrow is eating" << endl;
     }
-    void fly(){
+    void fly() override{
         cout << "Sparrow is flying" << endl;
     }
 };
@@ -205,7 +209,7 @@ class Penguin : public Bird{
 };
 ```
 We separate the promises bcz multiple children cannot keep it  
-So how do we split, what if we add Swimming promise, Duck is a bird and Swims, whereas Penguins swims and Sparrow Flys  
+So how do we split, what if we add Swimming promise, Duck is a bird and Swims, whereas Penguins swims and Sparrow Flies  
 So do we make now `class flyingandSwimmingBird`? Every new ability multiplies the classes.
 
 >Make each ability its own small promise, and let each bird pick the ones it can keep:
@@ -242,24 +246,29 @@ public:
 ### Some Rules so that LSP does not break:
 1) Signature Rule -  
 a) Method Argument Rule:  
-The child class overriding the parent class method should have same class/data type or **Broader** class/data type
+The child class overriding the parent class method should have same class/data type or **Broader** class/data type  
+> C++ requires the same parameter types to override  
+
 ```c++
 class Parent{
     public:
-    void solve(string s){ /* something */};
+    virtual void solve(string s){ /* something */};
+    virtual ~Parent() = default;
 };
 class Child{
     public:
     void solve(string s) override{  /* something */}; // here the signature argument has same datatype or broader(parent of string is parent only)
-}
+};
 ```
 b) Return Type Rule:  
 Suppose Dog 'is-a' Animal Relation, here `Animal` is parent class and `Dog` is child class  
 This is known as `Covariance`  
+> C++ allows covariance only with pointers or references  
 ```c++
 class Parent{
     public:
-    Animal solve(string s){ /* here return type is suppose Animal */};
+    virtual Animal* solve(string s){ /* here return type is suppose Animal */};
+    virtual ~Parent() = default;
 };
 class Child{
     public:
@@ -267,6 +276,8 @@ class Child{
     // here the return type can be of Animal (equal to parent only) or Dog (equal to derived/sub-class)
     // return type CANNOT be parent of Animal
     // return type can be narrower but not wider
+    // for example:
+    Dog* solve(string s) override;
 }
 ```
 c) Exception Rule  
@@ -275,7 +286,24 @@ Narrower exception
 
 2) Property Rule -  
 a) Class Invariant : 
-Suppose a parent class has some invariant Rule that it follows, (we designed it to follow some specific rule that applies on that class), now the child/dervied class has the responsibility to follow that parent class Rule or can strengthen it, but it shall now make the invariant weaker
+Suppose a parent class has some invariant Rule that it follows, (we designed it to follow some specific rule that applies on that class), now the child/derived class has the responsibility to follow that parent class Rule or can strengthen it, but it shall not make the invariant weaker
+
+example:
+```c++
+class BankAccount {              // invariant: balance is never negative
+protected:
+    int balance = 0;
+public:
+    void deposit(int amt) { if (amt > 0) balance += amt; }
+    virtual void withdraw(int amt) { if (amt > 0 && amt <= balance) balance -= amt; }
+    virtual ~BankAccount() = default;
+};
+
+class OverdraftAccount : public BankAccount {
+public:
+    void withdraw(int amt) override { balance -= amt; }   // balance can go negative, invariant breaks
+};
+```
 
 b) History Constraint
 A child must not change an object's state in a way the parent never allowed.  
@@ -325,12 +353,12 @@ public:
     virtual ~Courier() = default;
 };
 ```
-| Branch | Change | Customer's reaction |
-|---|---|---|
-| Accepts only up to 5 kg | Precondition **stricter** |  "You said 10!" |
-| Accepts up to 20 kg | Precondition **looser** |  8 kg still works |
-| Takes 8 days | Postcondition **weaker** |  Misses the birthday |
-| Takes 2 days | Postcondition **stronger** |  Even better |
+| Branch | Change | Customer's reaction | Allowed? |
+|---|---|---|---|
+| Accepts only up to 5 kg | Precondition **stricter** |  "You said 10!" | ❌ |
+| Accepts up to 20 kg | Precondition **looser** |  8 kg still works | ✅ |
+| Takes 8 days | Postcondition **weaker** |  Misses the birthday | ❌ |
+| Takes 2 days | Postcondition **stronger** |  Even better | ✅ |
 
 > **The rule: a child may ask for the same or less, and must give the same or more.**
 
@@ -341,6 +369,8 @@ Liskov Substitution
  └── Property rule:  does the object stay valid → invariant, history constraint
                      over its life?
 ```
+
+> **Interview answer:** "LSP means a child class should work anywhere its parent is expected. If Bird promises fly(), Penguin breaks it by throwing. I'd move fly() into a separate Flyable interface, so only birds that can fly make that promise. A child can't ask for more or give less than its parent."
 
 ## I - Interface Segregation Principle (ISP)
 >don't force a class to depend on functions it doesn't need. Prefer several small interfaces over one big one.
@@ -354,12 +384,12 @@ class Employee{
     virtual void writeCode() = 0;
     virtual void testCode() = 0;
     virtual void manageTeam() = 0;
-    virtual ~Employee() = 0;
+    virtual ~Employee() = default;
 };
 ```
 This is an employee interface, which expects every derivation to implement these three methods
 Now there is Developer(writes and Tests code),Tester(only tests), and Manager (only manages)  
-All these `Employee` have different promises , so each of these will have to write execptions to tackle the missing one  
+All these `Employee` have different promises , so each of these will have to write exceptions to tackle the missing one  
 So as a solution we separate the Promises - Testing Code, Managing and Writing Code
 
 ```c++
@@ -415,6 +445,8 @@ class Manager : public TeamManager{
 | **Core Question** | *"If I swap the parent for this child, will the program's logic still behave correctly?"* | *"Is this interface forcing classes to implement methods they don't even need?"* |
 | **Classic Symptom** | Unexpected side effects, broken math/invariants, or throwing errors in overridden methods | Giant interfaces where classes leave half the methods empty |
 | **Mental Model** | **Don't lie** about what your methods do | **Don't bundle** unrelated methods into one contract |
+
+> **Interview answer:** "ISP means a class shouldn't be forced to implement methods it doesn't need. If Employee has writeCode, testCode and manageTeam, a Tester has to fake two of them. I'd split it into CodeWriter, CodeTester and TeamManager."
 
 ## D - Dependency Inversion Principle(DIP)
 High level module should not depend on low level module but rather both should depend on abstraction.
@@ -477,6 +509,8 @@ ReportService service(fake);
 assert(service.generate() == "Report: test");   // no database needed
 ```
 ![why inversion](assets/inversion.png)
+
+> **Interview answer:** "DIP means high-level code shouldn't depend on low-level details; both should depend on an abstraction. If ReportService contains a MySQLDatabase, I can't switch databases or test it without editing it. I'd inject a DataSource interface, so MySQL, MongoDB or a fake can be passed in."
 
 | | In one line | Your example |
 |---|---|---|
