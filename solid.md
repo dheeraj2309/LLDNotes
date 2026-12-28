@@ -255,7 +255,7 @@ class Parent{
     virtual void solve(string s){ /* something */};
     virtual ~Parent() = default;
 };
-class Child{
+class Child: public Parent{
     public:
     void solve(string s) override{  /* something */}; // here the signature argument has same datatype or broader(parent of string is parent only)
 };
@@ -270,7 +270,7 @@ class Parent{
     virtual Animal* solve(string s){ /* here return type is suppose Animal */};
     virtual ~Parent() = default;
 };
-class Child{
+class Child : public Parent{
     public:
     <return_type> solve(string s) override{  /* something */}; 
     // here the return type can be of Animal (equal to parent only) or Dog (equal to derived/sub-class)
@@ -278,7 +278,7 @@ class Child{
     // return type can be narrower but not wider
     // for example:
     Dog* solve(string s) override;
-}
+};
 ```
 c) Exception Rule  
 Suppose a parent class methods throws a exception, so the child class method overriding it can ONLY THROW SAME EXCEPTION or its  
@@ -510,12 +510,17 @@ assert(service.generate() == "Report: test");   // no database needed
 ```
 ![why inversion](assets/inversion.png)
 
+> DIP vs. DI: DIP is the principle ("depend on an abstraction like DataSource, not MySQLSource"), while DI is the technique used to supply that dependency from outside (passing DataSource& into the constructor).   
+
 > **Interview answer:** "DIP means high-level code shouldn't depend on low-level details; both should depend on an abstraction. If ReportService contains a MySQLDatabase, I can't switch databases or test it without editing it. I'd inject a DataSource interface, so MySQL, MongoDB or a fake can be passed in."
+
+
+> DIP vs. DI: DIP is the principle ("depend on an abstraction like DataSource, not MySQLSource"), while DI is the technique used to supply that dependency from outside (passing DataSource& into the constructor).   
 
 | | In one line | Your example |
 |---|---|---|
 | **S** | One reason to change | `Restaurant` |
 | **O** | Add new types without editing | `Subscription` |
-| **L** | A child can't ask for more or give less | `ReadOnlyFile` |
+| **L** | A child can't ask for more or give less | `Bird` |
 | **I** | Don't force functions a class can't use | `Developer`, `Tester` |
-| **D** | Depend on a contract, not a detail | `OrderService` |
+| **D** | Depend on a contract, not a detail | `ReportService` |
